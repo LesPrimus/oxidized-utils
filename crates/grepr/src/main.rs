@@ -16,6 +16,8 @@ fn run(args: Args) -> anyhow::Result<()> {
     let pattern = utils::get_pattern(&args.pattern, args.insensitive)
         .with_context(|| format!(r#"Invalid pattern "{}""#, args.pattern))?;
 
-    println!("Pattern is : {}", pattern);
+    for file in utils::FindFiles::new(args.files.iter().map(String::as_str), args.recursive) {
+        println!("{file:?}")
+    }
     Ok(())
 }
