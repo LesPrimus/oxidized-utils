@@ -9,24 +9,27 @@ pub fn get_pattern(pattern: &str, insensitive: bool) -> Result<regex::Regex, reg
         .build()
 }
 
-pub struct FindFiles<'a, I>
-where I: Iterator<Item = &'a str>
+pub struct FindFiles<I>
 {
     filenames: I,
     recursive: bool,
     walk: Option<IntoIter>,
 }
 
-impl<'a, I> FindFiles<'a, I>
-where I: Iterator<Item = &'a str>
+impl<I> FindFiles<I>
+where
+    I: Iterator,
+    I::Item: AsRef<str>
 {
-    pub fn new(filenames: I, recursive: bool) -> Self {
-        Self {filenames, recursive, walk: None}
+    pub fn new(filenames: impl IntoIterator<IntoIter = I>, recursive: bool) -> Self {
+        Self {filenames: filenames.into_iter(), recursive, walk: None}
     }
 }
 
-impl<'a, I> Iterator for FindFiles<'a, I>
-where I: Iterator<Item = &'a str>
+impl<I> Iterator for FindFiles<I>
+where
+    I: Iterator,
+    I::Item: AsRef<str>
 {
     type Item = anyhow::Result<String>;
 
@@ -40,7 +43,8 @@ where I: Iterator<Item = &'a str>
                     None => { self.walk = None; continue}
                 }
             } else {
-                let next = self.filenames.next()?;
+                let item = self.filenames.next()?;
+                let next: &str = item.as_ref();
                 if next == "-" {
                     return Some(Ok(next.to_string()));
                 }
