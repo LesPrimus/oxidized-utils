@@ -1,6 +1,7 @@
 use anyhow::Context;
 use crate::cli::Args;
 use clap::Parser;
+use crate::utils::FindFiles;
 
 mod cli;
 mod utils;
@@ -16,8 +17,8 @@ fn run(args: Args) -> anyhow::Result<()> {
     let pattern = utils::get_pattern(&args.pattern, args.insensitive)
         .with_context(|| format!(r#"Invalid pattern "{}""#, args.pattern))?;
 
-    for file in utils::FindFiles::new(&args.files, args.recursive) {
-        println!("{file:?}")
+    for file in FindFiles::new(&args.files, args.recursive) {
+        println!("{file:?}");
     }
     Ok(())
 }
