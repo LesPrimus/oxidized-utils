@@ -2,6 +2,7 @@ use crate::cli::Args;
 use clap::Parser;
 
 mod cli;
+mod utils;
 
 fn main() {
     if let Err(e) = run(Args::parse()) {
