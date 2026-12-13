@@ -1,6 +1,8 @@
 use anyhow::anyhow;
 use regex::{self, RegexBuilder};
 use std::fs;
+use std::fs::File;
+use std::io::{BufRead, BufReader};
 use walkdir::{self, WalkDir};
 
 pub fn get_pattern(pattern: &str, insensitive: bool) -> Result<regex::Regex, regex::Error> {
@@ -34,8 +36,7 @@ where
 
 impl<I> Iterator for FindFiles<I>
 where
-    I: Iterator,
-    I::Item: AsRef<str>,
+    I: Iterator<Item: AsRef<str>>,
 {
     type Item = anyhow::Result<String>;
 
@@ -69,5 +70,13 @@ where
                 Err(e) => return Some(Err(anyhow!("{filename}: {e}"))),
             }
         }
+    }
+}
+
+pub fn open(filename: impl AsRef<str>) -> anyhow::Result<Box<dyn BufRead>> {
+    let filename = filename.as_ref();
+    match filename {
+        "-" => Ok(Box::new(BufReader::new(std::io::stdin()))),
+        _ => Ok(Box::new(BufReader::new(File::open(filename)?))),
     }
 }
