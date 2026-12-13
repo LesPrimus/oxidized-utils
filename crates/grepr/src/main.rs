@@ -22,28 +22,29 @@ fn run(args: Args) -> anyhow::Result<()> {
     let multiple = args.files.len() > 1 || args.recursive;
 
     for file_name in FindFiles::new(&args.files, args.recursive) {
-        match file_name {
-            Err(e) => eprintln!("{e}"),
-            Ok(filename) => match open(&filename) {
-                Err(e) => eprintln!("{filename}: {e}"),
-                Ok(reader) => match find_lines(reader, &pattern, args.invert) {
-                    Err(e) => eprintln!("{filename}: {e}"),
-                    Ok(matches) => {
-                        let prefix = if multiple {
-                            format!("{filename}:")
-                        } else {
-                            String::new()
-                        };
-                        if args.count {
-                            println!("{prefix}{}", matches.len());
-                        } else {
-                            for entry in &matches {
-                                print!("{prefix}{entry}");
-                            }
-                        }
-                    }
-                },
-            },
+        let result = file_name.and_then(|f| grep_file(&f, &pattern, &args, multiple));
+        if let Err(e) = result {
+            eprintln!("{e:#}");
+        }
+    }
+    Ok(())
+}
+
+fn grep_file(filename: &str, pattern: &Regex, args: &Args, multiple: bool) -> anyhow::Result<()> {
+    let reader = open(filename).with_context(|| filename.to_string())?;
+    let matches =
+        find_lines(reader, pattern, args.invert).with_context(|| filename.to_string())?;
+
+    let prefix = if multiple {
+        format!("{filename}:")
+    } else {
+        String::new()
+    };
+    if args.count {
+        println!("{prefix}{}", matches.len());
+    } else {
+        for entry in &matches {
+            print!("{prefix}{entry}");
         }
     }
     Ok(())
