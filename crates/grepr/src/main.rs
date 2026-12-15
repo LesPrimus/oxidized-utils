@@ -32,8 +32,7 @@ fn run(args: Args) -> anyhow::Result<()> {
 
 fn grep_file(filename: &str, pattern: &Regex, args: &Args, multiple: bool) -> anyhow::Result<()> {
     let reader = open(filename).with_context(|| filename.to_string())?;
-    let matches =
-        find_lines(reader, pattern, args.invert).with_context(|| filename.to_string())?;
+    let matches = find_lines(reader, pattern, args.invert).with_context(|| filename.to_string())?;
 
     let prefix = if multiple {
         format!("{filename}:")
